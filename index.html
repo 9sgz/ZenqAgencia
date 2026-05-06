@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenq | Performance & Tráfego Pago</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Config for Custom Colors & Fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        zenq: {
+                            green: '#00E676', // Verde vibrante e tecnológico
+                            dark: '#0A0A0A',  // Quase preto
+                            light: '#F8FDF9'  // Branco com leve toque de verde
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Syne', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Cursor */
+        body { cursor: none; background-color: #ffffff; color: #0A0A0A; overflow-x: hidden; }
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot { width: 8px; height: 8px; background-color: #00E676; }
+        .cursor-outline {
+            width: 40px; height: 40px;
+            border: 2px solid rgba(0, 230, 118, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        
+        /* Hover Effects for Cursor */
+        a:hover ~ .cursor-outline, button:hover ~ .cursor-outline {
+            width: 60px; height: 60px;
+            background-color: rgba(0, 230, 118, 0.1);
+        }
+
+        /* Marquee Animation */
+        .marquee-wrapper { overflow: hidden; white-space: nowrap; display: flex; width: 100%; background: #0A0A0A; color: #00E676; padding: 1rem 0; transform: rotate(-2deg) scale(1.05); margin: 4rem 0; }
+        .marquee-content { display: flex; animation: marquee 20s linear infinite; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2rem; text-transform: uppercase; }
+        .marquee-item { padding: 0 2rem; }
+        @keyframes marquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+
+        /* Text Reveal Hide Overflow */
+        .reveal-text { overflow: hidden; display: inline-block; }
+
+        /* Custom selection color */
+        ::selection { background: #00E676; color: #0A0A0A; }
+        
+        /* True Focus Effect & Service Card Hover */
+        .services-wrapper { perspective: 1000px; }
+        .service-card { transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+        
+        /* Só aplica o blur se ALGUM card estiver com hover. Protege o espaço vazio (gap). */
+        .services-wrapper:has(.service-card:hover) .service-card:not(:hover) {
+            filter: blur(5px);
+            opacity: 0.4;
+            transform: scale(0.95);
+        }
+        
+        /* O card que está com o mouse em cima ganha destaque total */
+        .service-card:hover {
+            filter: blur(0);
+            opacity: 1;
+            transform: translateY(-15px) scale(1.05) !important;
+            background-color: #00E676 !important;
+            color: #0A0A0A !important;
+            box-shadow: 0 30px 60px rgba(0, 230, 118, 0.3) !important;
+            z-index: 10;
+        }
+        .service-card:hover .service-icon { background-color: #0A0A0A; color: #00E676; }
+        .service-card:hover p { color: #0A0A0A; }
+        
+        /* Parallax Backgrounds */
+        .parallax-bg { will-change: transform; }
+
+        /* Card Swap 3D Styles */
+        .card-swap-wrapper {
+            perspective: 900px;
+            overflow: visible;
+        }
+        .swap-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-style: preserve-3d;
+            will-change: transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+    </style>
+</head>
+<body class="antialiased font-sans">
+
+    <!-- Progress Bar -->
+    <div id="progress-bar" class="fixed top-0 left-0 h-1 bg-zenq-green z-[100] w-0 origin-left"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full z-50 bg-black border-b border-gray-900 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center h-20">
+            
+            <!-- Esquerda: Logo Oficial (SVG Embutido) -->
+            <div class="flex-1 flex justify-start items-center">
+                <a href="#" class="block hover:scale-105 transition-transform duration-300">
+                    <svg viewBox="0 0 1280 1280" preserveAspectRatio="xMidYMid meet" class="h-8 md:h-10 w-auto">
+                        <g transform="translate(0,1280) scale(0.1,-0.1)" fill="#00E676" stroke="none">
+                            <path d="M0 6400 l0 -6400 6400 0 6400 0 0 6400 0 6400 -6400 0 -6400 0 0 -6400z m2857 1634 c116 -87 258 -246 308 -344 l18 -35 -37 33 c-29 25 -46 32 -79 32 -85 0 -144 -65 -191 -213 -42 -132 -54 -235 -62 -522 -7 -264 -22 -338 -24 -120 -5 587 -85 855 -256 855 -34 0 -51 -7 -81 -32 l-37 -33 28 50 c38 66 112 158 178 221 56 54 168 144 180 144 3 0 28 -16 55 -36z m8523 -304 c0 -16 -7 -20 -35 -20 l-35 0 0 -90 c0 -73 -3 -90 -15 -90 -12 0 -15 17 -15 90 l0 90 -35 0 c-28 0 -35 4 -35 20 0 18 7 20 85 20 78 0 85 -2 85 -20z m95 -30 c14 -28 34 -64 44 -81 l19 -31 43 81 c29 56 49 81 61 81 16 0 18 -11 18 -110 0 -103 -1 -110 -20 -110 -18 0 -20 7 -20 68 l-1 67 -35 -67 c-19 -38 -40 -68 -47 -68 -7 0 -29 30 -50 68 l-37 67 0 -67 c0 -61 -2 -68 -20 -68 -19 0 -20 7 -20 110 0 103 1 110 20 110 14 0 27 -15 45 -50z m-9415 -74 c41 -8 95 -20 120 -27 l45 -13 -51 -6 c-84 -9 -120 -57 -111 -147 14 -131 135 -300 423 -588 221 -220 222 -223 26 -49 -68 60 -156 137 -195 172 -89 78 -228 172 -327 219 -60 30 -89 37 -152 41 l-77 5 -36 -36 c-28 -28 -35 -43 -35 -73 -1 -59 -18 -21 -41 89 -19 94 -25 275 -11 367 7 44 8 45 52 51 85 11 295 8 370 -5z m1881 -1 c48 -19 36 -401 -16 -520 l-13 -30 -1 42 c-1 32 -8 51 -30 75 -25 28 -35 32 -92 36 -51 3 -78 -1 -131 -22 -147 -55 -267 -139 -509 -357 -267 -240 -272 -240 -36 -3 309 310 416 462 425 599 4 58 2 65 -26 96 -25 27 -39 34 -83 39 l-54 6 95 22 c52 12 111 24 130 26 49 6 322 -1 341 -9z m3064 -355 c257 -27 411 -123 504 -311 52 -106 71 -190 78 -356 l6 -133 -595 0 -595 0 9 -55 c27 -176 118 -285 276 -336 85 -27 287 -38 370 -19 182 39 312 162 312 293 l0 50 61 -7 c34 -3 82 -6 106 -6 l45 0 -7 -67 c-21 -193 -112 -327 -279 -408 -103 -50 -203 -68 -376 -68 -451 1 -685 195 -730 604 -35 319 72 598 279 723 137 84 329 118 536 96z m1872 -21 c204 -52 331 -181 380 -387 13 -55 17 -150 20 -524 l4 -458 -105 0 -105 0 -3 468 c-3 449 -4 469 -24 518 -33 79 -69 121 -138 154 -83 41 -159 53 -296 48 -275 -11 -409 -136 -440 -408 -5 -47 -10 -241 -10 -432 l0 -348 -100 0 -100 0 0 680 0 680 100 0 100 0 0 -55 c0 -30 2 -55 5 -55 3 0 32 18 65 41 85 58 168 84 330 103 68 8 243 -6 317 -25z m1660 1 c83 -22 159 -58 206 -100 19 -16 37 -30 41 -30 3 0 6 27 6 60 l0 60 100 0 100 0 0 -935 0 -935 -100 0 -100 0 0 315 c0 173 -2 315 -5 315 -3 0 -26 -16 -51 -36 -113 -85 -221 -116 -414 -116 -106 0 -152 4 -213 21 -230 61 -396 227 -459 457 -31 113 -31 373 0 487 73 268 253 423 532 456 100 12 268 3 357 -19z m-4667 -85 c0 -41 4 -75 9 -75 16 0 -12 -43 -52 -80 -20 -19 -216 -233 -436 -475 l-398 -440 436 -5 436 -5 3 -102 3 -103 -591 0 -590 0 0 65 c0 57 -3 67 -21 73 l-20 8 20 18 c12 11 21 25 21 32 0 7 6 14 14 16 8 2 204 212 435 468 l422 465 -436 3 -435 2 0 105 0 105 590 0 590 0 0 -75z m-4282 -287 c-106 -86 -36 -204 156 -263 147 -45 236 -55 565 -65 172 -5 315 -11 318 -13 2 -3 -117 -8 -264 -11 -378 -9 -557 -33 -693 -93 -119 -52 -163 -142 -104 -212 14 -17 23 -31 19 -31 -26 0 -168 95 -244 163 -67 61 -171 174 -171 186 0 16 149 168 215 221 63 50 191 130 209 130 6 0 3 -6 -6 -12z m2629 -123 c81 -65 213 -203 213 -223 0 -18 -181 -197 -250 -247 -36 -26 -92 -61 -125 -77 l-59 -30 32 36 c94 107 -20 217 -283 272 -117 25 -296 36 -730 45 l-100 2 130 8 c72 3 207 7 300 8 351 3 625 70 692 170 33 49 30 92 -9 137 l-33 38 71 -38 c39 -20 107 -66 151 -101z m-994 -597 c261 -238 515 -361 623 -305 42 22 53 38 63 88 l8 44 17 -55 c29 -97 39 -189 33 -333 -3 -76 -8 -141 -10 -144 -3 -3 -43 -10 -89 -15 -114 -13 -289 -3 -400 24 l-93 22 53 7 c85 11 118 56 109 145 -14 138 -125 292 -422 588 -197 195 -214 215 -120 135 60 -52 163 -142 228 -201z m-583 225 c-13 -16 -105 -109 -205 -208 -187 -187 -282 -305 -338 -424 -37 -79 -46 -155 -23 -199 19 -37 41 -50 99 -61 l42 -7 -69 -17 c-107 -28 -266 -39 -389 -28 -60 5 -111 12 -115 16 -3 3 -8 74 -10 158 -4 158 9 274 41 347 l15 35 1 -43 c2 -84 80 -127 190 -104 166 35 336 156 736 524 48 44 58 49 25 11z m174 -323 c7 -250 23 -376 62 -502 56 -175 160 -250 258 -183 l36 25 -20 -39 c-46 -91 -168 -222 -308 -330 l-43 -33 -39 27 c-111 77 -274 253 -322 350 l-20 40 23 -21 c116 -104 239 -12 298 222 32 130 40 206 47 484 9 309 19 295 28 -40z"/>
+                            <path d="M6735 7051 c-156 -45 -260 -144 -305 -290 -11 -35 -20 -67 -20 -72 0 -5 204 -9 480 -9 l480 0 -6 28 c-19 83 -29 112 -57 165 -53 101 -144 162 -281 188 -77 14 -224 10 -291 -10z"/>
+                            <path d="M10170 7063 c-82 -13 -157 -50 -211 -103 -92 -90 -125 -216 -116 -440 7 -168 38 -258 120 -347 76 -82 190 -123 347 -123 258 0 405 111 461 348 18 73 14 276 -6 351 -45 174 -148 275 -313 310 -50 10 -227 13 -282 4z"/>
+                        </g>
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Centro: Links de Navegação (Centralizados de forma absoluta no Flex) -->
+            <nav class="hidden md:flex flex-none items-center justify-center space-x-6 lg:space-x-8 font-medium text-sm tracking-wide">
+                <a href="#metodo" class="text-gray-300 hover:text-zenq-green transition-colors">O Jeito Zenq</a>
+                <a href="#servicos" class="text-gray-300 hover:text-zenq-green transition-colors">Especialidades</a>
+                <a href="#por-que-nos" class="text-gray-300 hover:text-zenq-green transition-colors">Por que nós</a>
+                <a href="#como-funciona" class="text-gray-300 hover:text-zenq-green transition-colors">Como funciona</a>
+                <a href="#resultados" class="text-gray-300 hover:text-zenq-green transition-colors">Resultados</a>
+            </nav>
+
+            <!-- Direita: Botão CTA e Menu Mobile -->
+            <div class="flex-1 flex justify-end items-center">
+                <a href="#contato" class="hidden md:inline-flex items-center justify-center px-6 py-2.5 bg-zenq-green text-zenq-dark font-bold text-sm rounded-full hover:bg-white hover:text-zenq-dark transition-all duration-300 shadow-lg hover:shadow-zenq-green/50">
+                    Agendar Sessão Estratégica
+                </a>
+
+                <!-- Mobile Menu Btn -->
+                <button class="md:hidden text-white hover:text-zenq-green ml-4">
+                    <i data-lucide="menu"></i>
+                </button>
+            </div>
+            
+        </div>
+    </header>
+
+    <!-- 1. Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden bg-zenq-light">
+        <!-- Abstract Background Element -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-zenq-green/10 rounded-full blur-[100px] -z-10 parallax-bg"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 text-center z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-sm mb-8 animate-fade-in">
+                <span class="w-2 h-2 rounded-full bg-zenq-green animate-pulse"></span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-gray-600">Agência de Performance</span>
+            </div>
+
+            <h1 class="font-display font-bold text-5xl md:text-7xl lg:text-8xl leading-[1.1] tracking-tight mb-6 gs-reveal">
+                Nós compramos tráfego.<br>
+                <span class="text-zenq-green relative inline-block">
+                    Você conta o lucro.
+                    <!-- Decorative line -->
+                    <svg class="absolute w-full h-4 -bottom-1 left-0 text-zenq-dark opacity-20" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 10 Q 50 20 100 10" stroke="currentColor" stroke-width="4" fill="none"/></svg>
+                </span>
+            </h1>
+
+            <p class="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10 gs-reveal">
+                Esqueça métricas de vaidade. Somos focados em uma única coisa: escalar as suas vendas com previsibilidade e retorno sobre o investimento.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 gs-reveal">
+                <a href="#contato" class="w-full sm:w-auto px-8 py-4 bg-zenq-green text-zenq-dark font-bold text-lg rounded-full hover:scale-105 transition-transform duration-300 shadow-[0_0_30px_rgba(0,230,118,0.4)] flex items-center justify-center gap-2">
+                    Escalar minhas vendas agora
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee Tape -->
+    <div class="marquee-wrapper">
+        <div class="marquee-content">
+            <div class="marquee-item">TRÁFEGO PAGO • PERFORMANCE • ZERO BUROCRACIA • ESCALA • ROI •</div>
+            <div class="marquee-item">TRÁFEGO PAGO • PERFORMANCE • ZERO BUROCRACIA • ESCALA • ROI •</div>
+        </div>
+    </div>
+
+    <!-- 2. O Jeito Zenq (TEMA ESCURO) -->
+    <section id="metodo" class="py-24 bg-[#0A0A0A] text-white relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="gs-fade-right">
+                    <h2 class="font-display font-bold text-4xl md:text-5xl mb-6">
+                        O Jeito <span class="text-zenq-green">Zenq</span> de operar.
+                    </h2>
+                    <p class="text-gray-400 text-lg mb-8">
+                        Agências tradicionais são lentas e engessadas. Nós operamos como uma extensão de alta performance do seu negócio. Direto ao ponto, processos transparentes e foco total no que importa: <strong class="text-white">dinheiro no seu bolso.</strong>
+                    </p>
+                    
+                    <ul class="space-y-6">
+                        <li class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-zenq-green/10 flex items-center justify-center shrink-0">
+                                <i data-lucide="zap" class="text-zenq-green w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-1">Zero Burocracia</h3>
+                                <p class="text-gray-400">Sem reuniões intermináveis que não geram resultado. Execução rápida e ágil.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-zenq-green/10 flex items-center justify-center shrink-0">
+                                <i data-lucide="target" class="text-zenq-green w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-1">Decisões baseadas em Dados</h3>
+                                <p class="text-gray-400">Não existe "eu acho". Cada real investido é rastreado, analisado e otimizado.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-zenq-green/10 flex items-center justify-center shrink-0">
+                                <i data-lucide="rocket" class="text-zenq-green w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-1">Escala Previsível</h3>
+                                <p class="text-gray-400">Encontramos o formato vencedor e aceleramos os investimentos com segurança.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="relative gs-fade-left">
+                    <div class="aspect-square bg-[#111] rounded-3xl p-8 border border-gray-800 shadow-2xl relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-gradient-to-br from-zenq-green/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        
+                        <!-- Mockup visual of a dashboard -->
+                        <div class="w-full h-full border border-gray-700 bg-[#1A1A1A] rounded-xl shadow-sm p-6 flex flex-col">
+                            <div class="flex justify-between items-center mb-8">
+                                <div class="h-4 w-24 bg-gray-700 rounded"></div>
+                                <div class="px-3 py-1 bg-zenq-green/20 text-zenq-green font-bold text-sm rounded-full">+345% ROI</div>
+                            </div>
+                            <div class="flex-1 flex items-end gap-4 dashboard-graph-container">
+                                <div class="graph-bar origin-bottom w-1/6 bg-gray-800 h-[20%] rounded-t-md hover:bg-zenq-green transition-colors"></div>
+                                <div class="graph-bar origin-bottom w-1/6 bg-gray-800 h-[35%] rounded-t-md hover:bg-zenq-green transition-colors"></div>
+                                <div class="graph-bar origin-bottom w-1/6 bg-gray-800 h-[25%] rounded-t-md hover:bg-zenq-green transition-colors"></div>
+                                <div class="graph-bar origin-bottom w-1/6 bg-gray-800 h-[60%] rounded-t-md hover:bg-zenq-green transition-colors"></div>
+                                <div class="graph-bar origin-bottom w-1/6 bg-zenq-green h-[85%] rounded-t-md relative">
+                                    <div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-white text-zenq-dark font-bold text-xs py-1 px-2 rounded whitespace-nowrap">Mês Atual</div>
+                                </div>
+                                <div class="graph-bar origin-bottom w-1/6 bg-gray-800 h-[45%] rounded-t-md hover:bg-zenq-green transition-colors"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Serviços (TEMA CLARO) -->
+    <section id="servicos" class="py-24 bg-gray-50 text-zenq-dark">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 gs-reveal">
+                <h2 class="font-display font-bold text-4xl md:text-5xl mb-4">Dominamos o jogo.</h2>
+                <p class="text-gray-600 text-lg max-w-2xl mx-auto">Onde o seu cliente ideal estiver, nós criamos o caminho mais rápido para ele comprar de você.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 services-wrapper">
+                <!-- Meta Ads -->
+                <div class="service-card bg-white p-10 rounded-3xl border border-gray-200 shadow-md gs-stagger">
+                    <div class="service-icon w-14 h-14 rounded-full bg-zenq-green/20 text-zenq-green flex items-center justify-center mb-6 transition-colors">
+                        <i data-lucide="instagram" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-2xl mb-4">Meta Ads</h3>
+                    <p class="text-gray-600 leading-relaxed mb-6">
+                        Anúncios cirúrgicos no Instagram e Facebook. Capturamos a atenção, geramos desejo e convertemos cliques em clientes pagantes.
+                    </p>
+                </div>
+
+                <!-- Google Ads -->
+                <div class="service-card bg-white p-10 rounded-3xl border border-gray-200 shadow-md gs-stagger">
+                    <div class="service-icon w-14 h-14 rounded-full bg-zenq-green/20 text-zenq-green flex items-center justify-center mb-6 transition-colors">
+                        <i data-lucide="search" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-2xl mb-4">Google Ads</h3>
+                    <p class="text-gray-600 leading-relaxed mb-6">
+                        Intercepte quem já está procurando pelo seu produto ou serviço. Campanhas de pesquisa, display e YouTube com foco em fundo de funil.
+                    </p>
+                </div>
+
+                <!-- TikTok Ads -->
+                <div class="service-card bg-white p-10 rounded-3xl border border-gray-200 shadow-md gs-stagger">
+                    <div class="service-icon w-14 h-14 rounded-full bg-zenq-green/20 text-zenq-green flex items-center justify-center mb-6 transition-colors">
+                        <i data-lucide="smartphone" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-2xl mb-4">TikTok Ads</h3>
+                    <p class="text-gray-600 leading-relaxed mb-6">
+                        Aproveite o tráfego mais barato e viral do momento. Estratégias de conversão em vídeo que escalam absurdamente rápido.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NOVO: Por que contratar a Zenq (TEMA CLARO - STICKY SCROLL) -->
+    <section id="por-que-nos" class="py-24 bg-white text-zenq-dark relative border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-12 gap-16 items-start">
+                
+                <!-- Left: Sticky Info -->
+                <div class="lg:col-span-5 lg:sticky top-32 gs-fade-right">
+                    <h2 class="font-display font-bold text-4xl md:text-5xl mb-6">Por que <span class="text-zenq-green">contratar</span> a Zenq?</h2>
+                    <p class="text-gray-600 text-lg leading-relaxed">
+                        A Zenq une visão comercial, experiência prática com plataformas e uma comunicação direta para acelerar decisões e execução.
+                    </p>
+                </div>
+
+                <!-- Right: Cards -->
+                <div class="lg:col-span-7 space-y-8">
+                    <!-- ROI -->
+                    <div class="bg-gray-50 p-10 rounded-3xl border border-gray-100 hover:border-zenq-green/50 hover:shadow-2xl transition-all duration-300 gs-fade-left group">
+                        <div class="w-14 h-14 rounded-full bg-zenq-dark text-zenq-green flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <i data-lucide="trending-up" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl mb-4">ROI</h3>
+                        <p class="text-gray-600 leading-relaxed text-lg">
+                            Foco em retorno real, não em métricas vazias que não se convertem em negócio.
+                        </p>
+                    </div>
+
+                    <!-- Leitura de KPI -->
+                    <div class="bg-gray-50 p-10 rounded-3xl border border-gray-100 hover:border-zenq-green/50 hover:shadow-2xl transition-all duration-300 gs-fade-left group">
+                        <div class="w-14 h-14 rounded-full bg-zenq-dark text-zenq-green flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <i data-lucide="bar-chart-2" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl mb-4">Leitura de KPI</h3>
+                        <p class="text-gray-600 leading-relaxed text-lg">
+                            Acompanhamento de performance para decidir rápido o que cortar, manter ou escalar.
+                        </p>
+                    </div>
+
+                    <!-- Visão comercial -->
+                    <div class="bg-gray-50 p-10 rounded-3xl border border-gray-100 hover:border-zenq-green/50 hover:shadow-2xl transition-all duration-300 gs-fade-left group">
+                        <div class="w-14 h-14 rounded-full bg-zenq-dark text-zenq-green flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <i data-lucide="briefcase" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl mb-4">Visão Comercial</h3>
+                        <p class="text-gray-600 leading-relaxed text-lg">
+                            Entendimento de vendas, funil e abordagem ao cliente para alinhar anúncio com faturamento.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- NOVO: Como Funciona (TEMA ESCURO - TIMELINE) -->
+    <section id="como-funciona" class="py-24 bg-[#0A0A0A] text-white relative border-t border-gray-900">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="text-center mb-20 gs-reveal">
+                <h2 class="font-display font-bold text-4xl md:text-5xl mb-6">Como <span class="text-zenq-green">funciona</span></h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Um fluxo simples, objetivo e sem enrolação para colocar seu tráfego em operação com velocidade.
+                </p>
+            </div>
+
+            <div class="relative">
+                <!-- Linha Vertical Guia -->
+                <div class="absolute left-[27px] md:left-[39px] top-0 bottom-0 w-[2px] bg-gray-800"></div>
+
+                <!-- Step 01 -->
+                <div class="relative flex items-start gap-6 md:gap-10 mb-16 gs-fade-left group cursor-default">
+                    <div class="w-14 h-14 md:w-20 md:h-20 shrink-0 bg-[#0A0A0A] border border-gray-700 rounded-full flex items-center justify-center font-display font-black text-xl md:text-2xl text-gray-500 z-10 group-hover:border-zenq-green group-hover:text-zenq-green group-hover:shadow-[0_0_20px_rgba(0,230,118,0.3)] transition-all duration-500">
+                        01
+                    </div>
+                    <div class="pt-2 md:pt-4">
+                        <h3 class="font-display font-bold text-2xl mb-3 text-white group-hover:text-zenq-green transition-colors duration-300">Diagnóstico</h3>
+                        <p class="text-gray-400 leading-relaxed text-lg">Análise rápida do cenário atual, metas, canais e principal gargalo de aquisição.</p>
+                    </div>
+                </div>
+
+                <!-- Step 02 -->
+                <div class="relative flex items-start gap-6 md:gap-10 mb-16 gs-fade-left group cursor-default">
+                    <div class="w-14 h-14 md:w-20 md:h-20 shrink-0 bg-[#0A0A0A] border border-gray-700 rounded-full flex items-center justify-center font-display font-black text-xl md:text-2xl text-gray-500 z-10 group-hover:border-zenq-green group-hover:text-zenq-green group-hover:shadow-[0_0_20px_rgba(0,230,118,0.3)] transition-all duration-500">
+                        02
+                    </div>
+                    <div class="pt-2 md:pt-4">
+                        <h3 class="font-display font-bold text-2xl mb-3 text-white group-hover:text-zenq-green transition-colors duration-300">Estrutura</h3>
+                        <p class="text-gray-400 leading-relaxed text-lg">Definição da campanha, criativos necessários, segmentação e distribuição de verba.</p>
+                    </div>
+                </div>
+
+                <!-- Step 03 -->
+                <div class="relative flex items-start gap-6 md:gap-10 mb-16 gs-fade-left group cursor-default">
+                    <div class="w-14 h-14 md:w-20 md:h-20 shrink-0 bg-[#0A0A0A] border border-gray-700 rounded-full flex items-center justify-center font-display font-black text-xl md:text-2xl text-gray-500 z-10 group-hover:border-zenq-green group-hover:text-zenq-green group-hover:shadow-[0_0_20px_rgba(0,230,118,0.3)] transition-all duration-500">
+                        03
+                    </div>
+                    <div class="pt-2 md:pt-4">
+                        <h3 class="font-display font-bold text-2xl mb-3 text-white group-hover:text-zenq-green transition-colors duration-300">Gestão</h3>
+                        <p class="text-gray-400 leading-relaxed text-lg">Subida, monitoramento e otimizações para ganhar eficiência o mais cedo possível.</p>
+                    </div>
+                </div>
+
+                <!-- Step 04 -->
+                <div class="relative flex items-start gap-6 md:gap-10 gs-fade-left group cursor-default">
+                    <div class="w-14 h-14 md:w-20 md:h-20 shrink-0 bg-[#0A0A0A] border border-gray-700 rounded-full flex items-center justify-center font-display font-black text-xl md:text-2xl text-gray-500 z-10 group-hover:border-zenq-green group-hover:text-zenq-green group-hover:shadow-[0_0_20px_rgba(0,230,118,0.3)] transition-all duration-500">
+                        04
+                    </div>
+                    <div class="pt-2 md:pt-4">
+                        <h3 class="font-display font-bold text-2xl mb-3 text-white group-hover:text-zenq-green transition-colors duration-300">Escala</h3>
+                        <p class="text-gray-400 leading-relaxed text-lg">Expansão com base em dados, mantendo consistência na performance e na comunicação.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Resultados / Prova Social (TEMA ESCURO COM CARD SWAP) -->
+    <section id="resultados" class="py-24 bg-[#050505] text-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center md:text-left gs-reveal mb-16">
+                <h2 class="font-display font-bold text-4xl md:text-5xl mb-6">Nossos números não mentem.</h2>
+                <p class="text-gray-400 text-lg max-w-2xl">Nosso objetivo final é simples: colocar mais dinheiro no caixa da sua empresa do que você investiu conosco. Veja o que dizem.</p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <!-- Numbers Grid -->
+                <div class="grid grid-cols-2 gap-8">
+                    <div class="text-center md:text-left gs-stagger">
+                        <div class="text-5xl font-display font-black text-zenq-green mb-2"><span class="counter" data-target="500">0</span>K+</div>
+                        <p class="text-gray-400 font-medium">Gerenciados em Ads</p>
+                    </div>
+                    <div class="text-center md:text-left gs-stagger">
+                        <div class="text-5xl font-display font-black text-zenq-green mb-2"><span class="counter" data-target="5">0</span>x</div>
+                        <p class="text-gray-400 font-medium">ROI Médio dos clientes</p>
+                    </div>
+                    <div class="text-center md:text-left gs-stagger">
+                        <div class="text-5xl font-display font-black text-zenq-green mb-2"><span class="counter" data-target="50">0</span>+</div>
+                        <p class="text-gray-400 font-medium">Projetos Escalados</p>
+                    </div>
+                    <div class="text-center md:text-left gs-stagger">
+                        <div class="text-5xl font-display font-black text-zenq-green mb-2"><span class="counter" data-target="24">0</span>/7</div>
+                        <p class="text-gray-400 font-medium">Monitoramento ativo</p>
+                    </div>
+                </div>
+
+                <!-- 3D Card Swap Component -->
+                <div class="relative h-[350px] md:h-[450px] w-full flex justify-center items-center mt-10 lg:mt-0 card-swap-wrapper gs-fade-left">
+                    <div id="card-swap-container" class="relative w-[90%] md:w-[400px] h-[220px] md:h-[280px]">
+                        
+                        <!-- Card 1 -->
+                        <div class="swap-card w-full h-full bg-[#111] rounded-3xl p-8 border border-gray-800 shadow-2xl flex flex-col justify-center">
+                            <i data-lucide="quote" class="absolute top-6 left-6 w-10 h-10 text-zenq-green/20"></i>
+                            <p class="text-lg md:text-xl font-display font-bold text-white leading-tight mb-6 relative z-10">
+                                "Antes da Zenq, a gente queimava dinheiro. Em 3 meses eles reorganizaram a casa e dobraram nosso faturamento."
+                            </p>
+                            <div class="flex items-center gap-4 relative z-10">
+                                <div class="w-12 h-12 bg-gray-800 rounded-full bg-[url('https://i.pravatar.cc/150?img=11')] bg-cover"></div>
+                                <div>
+                                    <h4 class="font-bold text-white">Carlos M.</h4>
+                                    <p class="text-sm text-gray-400">CEO, E-commerce de Moda</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="swap-card w-full h-full bg-[#151515] rounded-3xl p-8 border border-zenq-green/30 shadow-[0_0_30px_rgba(0,230,118,0.1)] flex flex-col justify-center">
+                            <i data-lucide="quote" class="absolute top-6 left-6 w-10 h-10 text-zenq-green/20"></i>
+                            <p class="text-lg md:text-xl font-display font-bold text-white leading-tight mb-6 relative z-10">
+                                "O CPL (Custo por Lead) mais barato que já tivemos em 4 anos de empresa. O time de vendas não para."
+                            </p>
+                            <div class="flex items-center gap-4 relative z-10">
+                                <div class="w-12 h-12 bg-gray-800 rounded-full bg-[url('https://i.pravatar.cc/150?img=33')] bg-cover"></div>
+                                <div>
+                                    <h4 class="font-bold text-white">Roberto S.</h4>
+                                    <p class="text-sm text-zenq-green">Diretor Comercial, SaaS</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="swap-card w-full h-full bg-[#0A0A0A] rounded-3xl p-8 border border-gray-800 shadow-2xl flex flex-col justify-center">
+                            <i data-lucide="quote" class="absolute top-6 left-6 w-10 h-10 text-zenq-green/20"></i>
+                            <p class="text-lg md:text-xl font-display font-bold text-white leading-tight mb-6 relative z-10">
+                                "Escalamos nossas vendas de infoprodutos mantendo o ROI acima de 4x. Parceria fundamental!"
+                            </p>
+                            <div class="flex items-center gap-4 relative z-10">
+                                <div class="w-12 h-12 bg-gray-800 rounded-full bg-[url('https://i.pravatar.cc/150?img=44')] bg-cover"></div>
+                                <div>
+                                    <h4 class="font-bold text-white">Ana C.</h4>
+                                    <p class="text-sm text-gray-400">Produtora Digital</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4 -->
+                        <div class="swap-card w-full h-full bg-[#111] rounded-3xl p-8 border border-gray-700 shadow-2xl flex flex-col justify-center">
+                            <i data-lucide="quote" class="absolute top-6 left-6 w-10 h-10 text-zenq-green/20"></i>
+                            <p class="text-lg md:text-xl font-display font-bold text-white leading-tight mb-6 relative z-10">
+                                "Zero enrolação. Entregam exatamente a performance que prometem. Nossa clínica está sempre lotada."
+                            </p>
+                            <div class="flex items-center gap-4 relative z-10">
+                                <div class="w-12 h-12 bg-gray-800 rounded-full bg-[url('https://i.pravatar.cc/150?img=47')] bg-cover"></div>
+                                <div>
+                                    <h4 class="font-bold text-white">Mariana F.</h4>
+                                    <p class="text-sm text-gray-400">Clínica de Estética</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Contato / CTA -->
+    <section id="contato" class="py-32 bg-white relative overflow-hidden">
+        <!-- Abstract Shapes -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-zenq-green/10 rounded-full blur-[80px] -z-10 translate-x-1/2 -translate-y-1/2 parallax-bg"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-zenq-green/10 rounded-full blur-[80px] -z-10 -translate-x-1/2 translate-y-1/2 parallax-bg"></div>
+
+        <div class="max-w-4xl mx-auto px-6 text-center gs-reveal">
+            <h2 class="font-display font-black text-5xl md:text-7xl mb-8 tracking-tight">Pronto para a <span class="text-zenq-green">Escala?</span></h2>
+            <p class="text-xl text-gray-600 mb-12 max-w-2xl mx-auto">
+                Deixe a burocracia de lado. Fale diretamente com um de nossos especialistas e descubra como podemos explodir as suas vendas nos próximos 30 dias.
+            </p>
+
+            <a href="https://wa.me/5511916944785?text=Ol%C3%A1%2C%20quero%20falar%20com%20o%20especialista%20para%20aumentar%20meu%20faturamento!" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center justify-center gap-4 px-10 py-5 bg-zenq-dark text-white font-bold text-xl rounded-full hover:bg-zenq-green hover:text-zenq-dark transition-all duration-300 shadow-2xl hover:shadow-[0_0_40px_rgba(0,230,118,0.5)]">
+                Falar com Especialista
+                <i data-lucide="message-circle" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+            </a>
+            <p class="mt-4 text-sm text-gray-400">Atendimento imediato via WhatsApp.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black text-white py-12 border-t border-gray-900">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <a href="#" class="block hover:scale-105 transition-transform duration-300">
+                <svg viewBox="0 0 1280 1280" preserveAspectRatio="xMidYMid meet" class="h-10 md:h-12 w-auto">
+                    <g transform="translate(0,1280) scale(0.1,-0.1)" fill="#00E676" stroke="none">
+                        <path d="M0 6400 l0 -6400 6400 0 6400 0 0 6400 0 6400 -6400 0 -6400 0 0 -6400z m2857 1634 c116 -87 258 -246 308 -344 l18 -35 -37 33 c-29 25 -46 32 -79 32 -85 0 -144 -65 -191 -213 -42 -132 -54 -235 -62 -522 -7 -264 -22 -338 -24 -120 -5 587 -85 855 -256 855 -34 0 -51 -7 -81 -32 l-37 -33 28 50 c38 66 112 158 178 221 56 54 168 144 180 144 3 0 28 -16 55 -36z m8523 -304 c0 -16 -7 -20 -35 -20 l-35 0 0 -90 c0 -73 -3 -90 -15 -90 -12 0 -15 17 -15 90 l0 90 -35 0 c-28 0 -35 4 -35 20 0 18 7 20 85 20 78 0 85 -2 85 -20z m95 -30 c14 -28 34 -64 44 -81 l19 -31 43 81 c29 56 49 81 61 81 16 0 18 -11 18 -110 0 -103 -1 -110 -20 -110 -18 0 -20 7 -20 68 l-1 67 -35 -67 c-19 -38 -40 -68 -47 -68 -7 0 -29 30 -50 68 l-37 67 0 -67 c0 -61 -2 -68 -20 -68 -19 0 -20 7 -20 110 0 103 1 110 20 110 14 0 27 -15 45 -50z m-9415 -74 c41 -8 95 -20 120 -27 l45 -13 -51 -6 c-84 -9 -120 -57 -111 -147 14 -131 135 -300 423 -588 221 -220 222 -223 26 -49 -68 60 -156 137 -195 172 -89 78 -228 172 -327 219 -60 30 -89 37 -152 41 l-77 5 -36 -36 c-28 -28 -35 -43 -35 -73 -1 -59 -18 -21 -41 89 -19 94 -25 275 -11 367 7 44 8 45 52 51 85 11 295 8 370 -5z m1881 -1 c48 -19 36 -401 -16 -520 l-13 -30 -1 42 c-1 32 -8 51 -30 75 -25 28 -35 32 -92 36 -51 3 -78 -1 -131 -22 -147 -55 -267 -139 -509 -357 -267 -240 -272 -240 -36 -3 309 310 416 462 425 599 4 58 2 65 -26 96 -25 27 -39 34 -83 39 l-54 6 95 22 c52 12 111 24 130 26 49 6 322 -1 341 -9z m3064 -355 c257 -27 411 -123 504 -311 52 -106 71 -190 78 -356 l6 -133 -595 0 -595 0 9 -55 c27 -176 118 -285 276 -336 85 -27 287 -38 370 -19 182 39 312 162 312 293 l0 50 61 -7 c34 -3 82 -6 106 -6 l45 0 -7 -67 c-21 -193 -112 -327 -279 -408 -103 -50 -203 -68 -376 -68 -451 1 -685 195 -730 604 -35 319 72 598 279 723 137 84 329 118 536 96z m1872 -21 c204 -52 331 -181 380 -387 13 -55 17 -150 20 -524 l4 -458 -105 0 -105 0 -3 468 c-3 449 -4 469 -24 518 -33 79 -69 121 -138 154 -83 41 -159 53 -296 48 -275 -11 -409 -136 -440 -408 -5 -47 -10 -241 -10 -432 l0 -348 -100 0 -100 0 0 680 0 680 100 0 100 0 0 -55 c0 -30 2 -55 5 -55 3 0 32 18 65 41 85 58 168 84 330 103 68 8 243 -6 317 -25z m1660 1 c83 -22 159 -58 206 -100 19 -16 37 -30 41 -30 3 0 6 27 6 60 l0 60 100 0 100 0 0 -935 0 -935 -100 0 -100 0 0 315 c0 173 -2 315 -5 315 -3 0 -26 -16 -51 -36 -113 -85 -221 -116 -414 -116 -106 0 -152 4 -213 21 -230 61 -396 227 -459 457 -31 113 -31 373 0 487 73 268 253 423 532 456 100 12 268 3 357 -19z m-4667 -85 c0 -41 4 -75 9 -75 16 0 -12 -43 -52 -80 -20 -19 -216 -233 -436 -475 l-398 -440 436 -5 436 -5 3 -102 3 -103 -591 0 -590 0 0 65 c0 57 -3 67 -21 73 l-20 8 20 18 c12 11 21 25 21 32 0 7 6 14 14 16 8 2 204 212 435 468 l422 465 -436 3 -435 2 0 105 0 105 590 0 590 0 0 -75z m-4282 -287 c-106 -86 -36 -204 156 -263 147 -45 236 -55 565 -65 172 -5 315 -11 318 -13 2 -3 -117 -8 -264 -11 -378 -9 -557 -33 -693 -93 -119 -52 -163 -142 -104 -212 14 -17 23 -31 19 -31 -26 0 -168 95 -244 163 -67 61 -171 174 -171 186 0 16 149 168 215 221 63 50 191 130 209 130 6 0 3 -6 -6 -12z m2629 -123 c81 -65 213 -203 213 -223 0 -18 -181 -197 -250 -247 -36 -26 -92 -61 -125 -77 l-59 -30 32 36 c94 107 -20 217 -283 272 -117 25 -296 36 -730 45 l-100 2 130 8 c72 3 207 7 300 8 351 3 625 70 692 170 33 49 30 92 -9 137 l-33 38 71 -38 c39 -20 107 -66 151 -101z m-994 -597 c261 -238 515 -361 623 -305 42 22 53 38 63 88 l8 44 17 -55 c29 -97 39 -189 33 -333 -3 -76 -8 -141 -10 -144 -3 -3 -43 -10 -89 -15 -114 -13 -289 -3 -400 24 l-93 22 53 7 c85 11 118 56 109 145 -14 138 -125 292 -422 588 -197 195 -214 215 -120 135 60 -52 163 -142 228 -201z m-583 225 c-13 -16 -105 -109 -205 -208 -187 -187 -282 -305 -338 -424 -37 -79 -46 -155 -23 -199 19 -37 41 -50 99 -61 l42 -7 -69 -17 c-107 -28 -266 -39 -389 -28 -60 5 -111 12 -115 16 -3 3 -8 74 -10 158 -4 158 9 274 41 347 l15 35 1 -43 c2 -84 80 -127 190 -104 166 35 336 156 736 524 48 44 58 49 25 11z m174 -323 c7 -250 23 -376 62 -502 56 -175 160 -250 258 -183 l36 25 -20 -39 c-46 -91 -168 -222 -308 -330 l-43 -33 -39 27 c-111 77 -274 253 -322 350 l-20 40 23 -21 c116 -104 239 -12 298 222 32 130 40 206 47 484 9 309 19 295 28 -40z"/>
+                        <path d="M6735 7051 c-156 -45 -260 -144 -305 -290 -11 -35 -20 -67 -20 -72 0 -5 204 -9 480 -9 l480 0 -6 28 c-19 83 -29 112 -57 165 -53 101 -144 162 -281 188 -77 14 -224 10 -291 -10z"/>
+                        <path d="M10170 7063 c-82 -13 -157 -50 -211 -103 -92 -90 -125 -216 -116 -440 7 -168 38 -258 120 -347 76 -82 190 -123 347 -123 258 0 405 111 461 348 18 73 14 276 -6 351 -45 174 -148 275 -313 310 -50 10 -227 13 -282 4z"/>
+                    </g>
+                </svg>
+            </a>
+            
+            <p class="text-gray-500 text-sm">
+                &copy; 2026 Agência Zenq. Todos os direitos reservados. Focados em Performance.
+            </p>
+
+            <div class="flex gap-4">
+                <a href="https://www.instagram.com/zenq.agency" target="_blank" rel="noopener noreferrer" title="@zenq.agency" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:text-zenq-green hover:bg-gray-700 transition-colors">
+                    <i data-lucide="instagram" class="w-5 h-5"></i>
+                </a>
+                <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:text-zenq-green hover:bg-gray-700 transition-colors">
+                    <i data-lucide="linkedin" class="w-5 h-5"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Custom Cursor Logic
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        window.addEventListener('mousemove', function(e) {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        document.addEventListener('mouseleave', () => {
+            cursorDot.style.opacity = 0;
+            cursorOutline.style.opacity = 0;
+        });
+        document.addEventListener('mouseenter', () => {
+            cursorDot.style.opacity = 1;
+            cursorOutline.style.opacity = 1;
+        });
+
+        // Navbar blur effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-sm');
+                navbar.classList.replace('py-4', 'py-3');
+            } else {
+                navbar.classList.remove('shadow-sm');
+                navbar.classList.replace('py-3', 'py-4');
+            }
+        });
+
+        // GSAP Animations Setup
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Progress Bar
+        gsap.to("#progress-bar", {
+            width: "100%",
+            ease: "none",
+            scrollTrigger: { scrub: 0.3 }
+        });
+
+        // Parallax Backgrounds
+        gsap.utils.toArray('.parallax-bg').forEach(bg => {
+            gsap.to(bg, {
+                yPercent: 40,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: bg.parentElement,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 1
+                }
+            });
+        });
+
+        // Basic Scroll Reveals
+        gsap.from(".gs-reveal", { y: 50, opacity: 0, duration: 1, stagger: 0.2, ease: "power3.out", delay: 0.2 });
+
+        gsap.utils.toArray('.gs-fade-right').forEach(element => {
+            gsap.from(element, { scrollTrigger: { trigger: element, start: "top 80%" }, x: -50, opacity: 0, duration: 1.2, ease: "power3.out" });
+        });
+
+        gsap.utils.toArray('.gs-fade-left').forEach(element => {
+            gsap.from(element, { scrollTrigger: { trigger: element, start: "top 80%" }, x: 50, opacity: 0, duration: 1.2, ease: "power3.out" });
+        });
+
+        ScrollTrigger.batch(".gs-stagger", {
+            onEnter: batch => gsap.from(batch, { 
+                y: 80, 
+                rotation: 2, 
+                scale: 0.95, 
+                opacity: 0, 
+                duration: 1, 
+                stagger: 0.15, 
+                ease: "back.out(1.2)",
+                clearProps: "transform,opacity" // Permite que o Hover de True Focus (CSS) assuma o controle limpo
+            }),
+            start: "top 85%"
+        });
+
+        // Animação das Barras do Gráfico subindo
+        gsap.from(".graph-bar", {
+            scrollTrigger: {
+                trigger: ".dashboard-graph-container",
+                start: "top 85%",
+            },
+            scaleY: 0,
+            opacity: 0,
+            duration: 1.2,
+            stagger: 0.1,
+            ease: "elastic.out(1, 0.75)"
+        });
+
+        // Number Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            ScrollTrigger.create({
+                trigger: counter,
+                start: "top 90%",
+                once: true,
+                onEnter: () => {
+                    const target = +counter.getAttribute('data-target');
+                    gsap.to(counter, { innerHTML: target, duration: 2, snap: { innerHTML: 1 }, ease: "power1.inOut" });
+                }
+            });
+        });
+
+        // --- 3D CARD SWAP LOGIC (Vanilla JS Adaptation) ---
+        const initCardSwap = () => {
+            const container = document.getElementById('card-swap-container');
+            const cards = Array.from(document.querySelectorAll('.swap-card'));
+            if(cards.length === 0) return;
+
+            // Configurações
+            const cardDistance = 35; // Distância horizontal
+            const verticalDistance = 35; // Distância vertical 
+            const delay = 4500; // Tempo entre trocas (4.5s)
+            const skewAmount = 6; 
+            let order = cards.map((_, i) => i);
+            let tlRef = null;
+            let intervalRef = null;
+
+            // Matemática das posições (Z-index, eixo x, eixo y, eixo z 3D)
+            const makeSlot = (i, distX, distY, total) => ({
+                x: i * distX,
+                y: -i * distY,
+                z: -i * distX * 1.5,
+                zIndex: total - i
+            });
+
+            const placeNow = (el, slot, skew) => {
+                gsap.set(el, {
+                    x: slot.x,
+                    y: slot.y,
+                    z: slot.z,
+                    xPercent: -50,
+                    yPercent: -50,
+                    skewY: skew,
+                    transformOrigin: 'center center',
+                    zIndex: slot.zIndex,
+                    force3D: true
+                });
+            };
+
+            // Posicionamento Inicial
+            cards.forEach((card, i) => placeNow(card, makeSlot(i, cardDistance, verticalDistance, cards.length), skewAmount));
+
+            const swap = () => {
+                if (order.length < 2) return;
+
+                const frontIdx = order[0];
+                const restIdx = order.slice(1);
+                const elFront = cards[frontIdx];
+                
+                const tl = gsap.timeline();
+                tlRef = tl;
+
+                // Configurações da animação elástica
+                const durDrop = 0.8;
+                const durMove = 0.8;
+                const durReturn = 0.8;
+                const easeDrop = "back.in(1.2)";
+                const easeMove = "elastic.out(0.6,0.9)";
+
+                // 1. Carta da frente cai e some levemente
+                tl.to(elFront, {
+                    y: '+=350',
+                    opacity: 0,
+                    duration: durDrop,
+                    ease: easeDrop
+                });
+
+                tl.addLabel('promote', `-=0.3`);
+                
+                // 2. As cartas de trás avançam para a frente (preenchem as lacunas)
+                restIdx.forEach((idx, i) => {
+                    const el = cards[idx];
+                    const slot = makeSlot(i, cardDistance, verticalDistance, cards.length);
+                    tl.set(el, { zIndex: slot.zIndex }, 'promote');
+                    tl.to(el, {
+                        x: slot.x,
+                        y: slot.y,
+                        z: slot.z,
+                        duration: durMove,
+                        ease: easeMove
+                    }, `promote+=${i * 0.1}`);
+                });
+
+                // 3. Carta que caiu volta para o fundo
+                const backSlot = makeSlot(cards.length - 1, cardDistance, verticalDistance, cards.length);
+                tl.addLabel('return', `promote+=0.4`);
+                
+                tl.call(() => {
+                    gsap.set(elFront, { zIndex: backSlot.zIndex, x: backSlot.x, y: backSlot.y + 100, z: backSlot.z });
+                }, undefined, 'return');
+
+                tl.to(elFront, {
+                    y: backSlot.y,
+                    opacity: 1,
+                    duration: durReturn,
+                    ease: easeMove
+                }, 'return');
+
+                tl.call(() => {
+                    order = [...restIdx, frontIdx]; // Atualiza o array matemático de ordem
+                });
+            };
+
+            // Inicia o intervalo automático
+            intervalRef = window.setInterval(swap, delay);
+
+            // Pausa animação ao passar o mouse por cima
+            container.addEventListener('mouseenter', () => {
+                clearInterval(intervalRef);
+            });
+            container.addEventListener('mouseleave', () => {
+                intervalRef = window.setInterval(swap, delay);
+            });
+        };
+
+        // Roda a inicialização depois que a página carregar
+        window.addEventListener('load', initCardSwap);
+    </script>
+</body>
+</html>
